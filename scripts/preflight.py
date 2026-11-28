@@ -46,6 +46,16 @@ KNOWN_MODEL_TYPES = PIPELINE_CAPABLE | frozenset({
     "minimax_m3_vl", "laguna",
 })
 
+# Stock mlx-lm families: their modules have no decoder for a vLLM
+# `compressed-tensors` checkpoint (FP8 e4m3 bytes + weight_scale; mx.load reads
+# the weights as raw uint8). Verified 2026-11-28 on ultra-96c (mlx-lm 0.32.2):
+# none of them mentions from_fp8 / weight_scale. The families that DO decode it
+# (deepseek_v32, minimax, mimo_v2, bailing_hybrid, ...) are not listed: they load.
+NO_COMPRESSED_TENSORS = frozenset({
+    "qwen2", "qwen3", "qwen3_moe", "llama", "mistral", "mixtral", "gemma2",
+    "gemma3", "gemma4", "phi3", "cohere",
+})
+
 DEFAULT_ACTIVATION_FACTOR = 1.10   # KV cache + activations headroom over weights
 
 
@@ -72,7 +82,11 @@ def read_model_meta(config: dict, size_bytes: int) -> dict:
     # `quantization_config` (root group_size + per-layer overrides, no `bits`).
     quant = config.get("quantization")
     quant_source = "quantization"
-    if not quant and config.get("quantization_config"):
+    compressed = (not quant and (config.get("quantization_config") or {})
+                  .get("quant_method") == "compressed-tensors")
+    if compressed:
+        quant_source = "compressed-tensors"
+    elif not quant and config.get("quantization_config"):
         qc = config["quantization_config"]
         root = {k: v for k, v in qc.items() if not isinstance(v, dict)}
         quant = {"group_size": root.get("group_size"), "bits": root.get("bits"),
@@ -92,7 +106,8 @@ def read_model_meta(config: dict, size_bytes: int) -> dict:
         "size_gb": round((size_bytes or 0) / 1024**3, 1),
         "quant": {"bits": bits, "group_size": group_size,
                   "source": quant_source,
-                  "needs_mlx_key": bool((quant or {}).get("_needs_mlx_key"))},
+                  "needs_mlx_key": bool((quant or {}).get("_needs_mlx_key")),
+                  "compressed_tensors": bool(compressed)},
         "is_vision": is_vision,
         "num_key_value_heads": kvh,
         "num_hidden_layers": layers,
@@ -339,6 +354,12 @@ def evaluate(*, config: dict, size_bytes: int, capacity_by_nodes: dict,
         warnings.append(
             f"model_type '{meta['model_type']}' inconnu du cluster — vérifier "
             f"qu'un module runner existe (sinon KeyError au load)")
+    if (meta["quant"]["compressed_tensors"]
+            and (meta["model_type"] or "").lower() in NO_COMPRESSED_TENSORS):
+        blockers.append(
+            f"checkpoint quantifié pour vLLM (compressed-tensors, ex. FP8) : le module "
+            f"'{meta['model_type']}' ne le décode pas — charger une conversion MLX "
+            f"(mlx_lm.convert depuis le bf16)")
     if meta["quant"]["needs_mlx_key"]:
         warnings.append(
             "checkpoint avec `quantization_config` sans clé `quantization` mlx "
