@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""ERNIE-5.5 tool calls reach the client as tool_calls, not as markup in content.
+"""ERNIE-5.5 in the runner: its Python chat template renders, its tool calls are parsed.
+
+ErnieChatTokenizer renders with render_chat(), a Python function with a strict
+signature: the runner's `clear_thinking=` (meant for Jinja templates, which ignore
+it) raised TypeError and rejected every request (2026-11-29).
 
 The checkpoint's encoding_ernie.py renders a call as
 `<ernie:tool_call>\\n<invoke name="NAME"><parameter name="K">V</parameter>…</invoke>\\n</ernie:tool_call>`
 (string values raw, any other value as JSON). ASSISTANT below is the exact text the
 template rendered for an assistant turn with one call (2026-11-29, mxfp4h16 checkpoint).
 
-    /Users/sophie/mlx-cluster/.venv/bin/python scripts/test_ernie55_tools.py
+    /Users/sophie/mlx-cluster/.venv/bin/python scripts/test_ernie55_runner.py
 """
 import json
 import os
@@ -15,7 +19,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from runner import ToolMarkupGate, _string_params, parse_tool_calls  # noqa: E402
+from runner import (ToolMarkupGate, _render_chat_template, _string_params,  # noqa: E402
+                    parse_tool_calls)
 
 CALL = ('<ernie:tool_call>\n<invoke name="read_file"><parameter name="line">3</parameter>'
         '<parameter name="opts">{"raw": true}</parameter><parameter name="path">a.py</parameter>'
@@ -24,6 +29,38 @@ ASSISTANT = "Il faut lire.</ernie:think>Je lis le fichier." + CALL
 TOOLS = [{"type": "function", "function": {"name": "read_file", "parameters": {"type": "object", "properties": {
     "path": {"type": "string"}, "line": {"type": "integer"}, "opts": {"type": "object"}}}}}]
 OFFERED = {"read_file"}
+
+
+class StrictTemplate:
+    """apply_chat_template that forwards **kwargs to a renderer with a fixed
+    signature, like tokenization_ernie.py -> encoding_ernie.render_chat."""
+
+    def apply_chat_template(self, messages, tools=None, add_generation_prompt=False,
+                            tokenize=True, **kwargs):
+        return self.render(messages, tools, add_generation_prompt=add_generation_prompt, **kwargs)
+
+    @staticmethod
+    def render(messages, tools=None, *, add_generation_prompt=True, enable_thinking=None,
+               reasoning_effort=None):
+        return f"{len(messages)}|{tools is not None}|{enable_thinking}|{reasoning_effort}"
+
+
+class ErnieTemplate(unittest.TestCase):
+    def test_unknown_optional_kwarg_is_dropped(self):
+        kw = {"add_generation_prompt": True, "tokenize": False, "enable_thinking": True,
+              "reasoning_effort": "high", "clear_thinking": True, "tools": TOOLS}
+        out, dropped = _render_chat_template(StrictTemplate(), [{"role": "user", "content": "x"}], kw)
+        self.assertEqual(out, "1|True|True|high")
+        self.assertEqual(dropped, ["clear_thinking"])
+        self.assertNotIn("clear_thinking", kw)   # the tokenize pass reuses kw
+
+    def test_a_real_error_still_raises(self):
+        class Broken(StrictTemplate):
+            @staticmethod
+            def render(*a, **k):
+                raise TypeError("tool call arguments must be a JSON object or its JSON string")
+        with self.assertRaises(TypeError):
+            _render_chat_template(Broken(), [], {"tokenize": False})
 
 
 class ErnieToolCalls(unittest.TestCase):

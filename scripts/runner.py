@@ -1563,6 +1563,13 @@ def log(msg: str) -> None:
     sys.stderr.flush()
 
 
+_UNEXPECTED_KWARG = re.compile(r"unexpected keyword argument '(\w+)'")
+# The kwargs the loops add on their own or from a client dial; a template that
+# does not take one renders with its default instead.
+_OPTIONAL_TEMPLATE_KWARGS = ("clear_thinking", "thinking_mode", "reasoning_effort",
+                             "enable_thinking", "tools")
+
+
 def _render_chat_template(tokenizer, messages, chat_kwargs: dict):
     """apply_chat_template with a retry ladder on OPTIONAL kwargs a template may
     reject — a bad optional must degrade, never kill the rank. Shared by the
@@ -1577,6 +1584,23 @@ def _render_chat_template(tokenizer, messages, chat_kwargs: dict):
         return tokenizer.apply_chat_template(messages, **chat_kwargs), dropped
     except Exception as e:
         err = e
+    # 0. A chat template written in Python (ERNIE-5.5's ErnieChatTokenizer →
+    #    render_chat) rejects a keyword it does not declare, where Jinja ignores
+    #    it: `render_chat() got an unexpected keyword argument 'clear_thinking'`
+    #    rejected every ERNIE request (2026-11-29). Drop each optional kwarg the
+    #    renderer names, one at a time.
+    while isinstance(err, TypeError):
+        m = _UNEXPECTED_KWARG.search(str(err))
+        name = m.group(1) if m else None
+        if name not in _OPTIONAL_TEMPLATE_KWARGS or name not in chat_kwargs:
+            break
+        log(f"chat template does not take {name}= ({err}); retrying without")
+        chat_kwargs.pop(name)
+        dropped.append(name)
+        try:
+            return tokenizer.apply_chat_template(messages, **chat_kwargs), dropped
+        except Exception as e2:
+            err = e2
     # 1. Templates without tool support reject `tools=`.
     if chat_kwargs.get("tools"):
         log(f"chat template rejected tools ({err}); retrying without")
