@@ -6,7 +6,7 @@
   "inference_pipe.py": "724481326118b013eaa8a8512de47596",
   "loop_detect.py": "9f98f55e476c9d59f59de8053b0eb1fc",
   "persistence.py": "2095c0bf6c1763f0abc83ef8cd37bfae",
-  "runner.py": "548975f8756d8f1612e683d54774314d",
+  "runner.py": "358fd565888dc550c3b09614ffcdbc73",
   "vlm_runner.py": "ed851632cf6df74fc49763d5648cfee9"
  },
  "jaccl_sha256": "cb2c4638c7a89cbf082e297e222a734c3d2988d6edf801b9680ebb26da9d858b",
@@ -18,6 +18,7 @@
   "deepseek_v4.py": "e5ec120854b4e799cf42179759f2ae10",
   "dsv4_cache.py": "fe867f467ceb5ef34d24512bf0aa0103",
   "dsv4_hyper_connection.py": "3a2064a6d517b7134af741d537c0f11a",
+  "ernie5_5_moe.py": "71d43906eb6e40ff4e43f4b3ec5b953e",
   "glm5_gated_delta.py": "f701c5bfeff0c06ee9b13819c6ace58d",
   "glm5_next.py": "ffaf315fede241d67897f3484fa3cd1e",
   "glm_moe_dsa.py": "af567e80d12e3b5d672d0d8e8d77c4a9",

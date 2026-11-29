@@ -6461,6 +6461,11 @@ _THINK_MARKERS = {
     # medium and low use <ifm|think_fast> / <ifm|think_faster> — see
     # _model_think_markers (checked 2026-11-01, "…</ifm|think>391" in content).
     "k2-horizon": ("<ifm|think>", "</ifm|think>"),
+    # ERNIE-5.5 (ErnieChatTokenizer, encoding_ernie.py): the template prefills
+    # <ernie:think> in both modes; thinking off closes it in the prompt
+    # (`<ernie:think></ernie:think>`), so the flag is honoured (checked
+    # 2026-11-29 on the mxfp4h16 checkpoint).
+    "ernie": ("<ernie:think>", "</ernie:think>"),
 }
 
 
@@ -6643,7 +6648,10 @@ _MODELS_AUTO_OPEN_THINK = ("minimax", "qwen3.5", "qwen3.6", "step-3.7", "step3p7
                            # Hades : raisonnement + `</think>` dans `content`, témoin
                            # TMB du Bench T en échec (65B). Le 19B passe par le
                            # chemin VL, qui sépare déjà.
-                           "groot-65b", "groot-238b", "groot-280b")
+                           "groot-65b", "groot-238b", "groot-280b",
+                           # ERNIE-5.5: prefilled <ernie:think>, flag honoured
+                           # (see _THINK_MARKERS).
+                           "ernie")
 # Subset of _MODELS_AUTO_OPEN_THINK that IGNORES the `enable_thinking`
 # kwarg and always wraps reasoning in <think>...</think>. Per MiniMax M2
 # docs (2026-05-20 update): "The model's reasoning is wrapped in <think>
@@ -6754,6 +6762,8 @@ _MODELS_REASONING_EFFORT_MAP = {
     "mistral-large-4": {"minimal": "low", "none": "low", "xhigh": "high", "max": "high"},
     # K2-Horizon's template raises on anything but high/medium/low.
     "k2-horizon": {"minimal": "low", "none": "low", "xhigh": "high", "max": "high"},
+    # ERNIE-5.5: encoding_ernie.py raises ValueError outside low/medium/high.
+    "ernie": {"minimal": "low", "none": "low", "xhigh": "high", "max": "high"},
 }
 
 
@@ -8996,7 +9006,7 @@ def _initial_default_config() -> Optional[dict]:
 #   major (1.7.2 → 2.0.0) — breaking API or topology change
 #
 # Use `./scripts/bump-version.sh patch|minor|major` to bump + auto-commit.
-APP_VERSION = "1.65.27"
+APP_VERSION = "1.65.28"
 
 app = FastAPI(
     title="OdyssAI-X (odyssai.eu)",
@@ -12553,6 +12563,8 @@ _TOOL_BLOCK_RE = [
     # LongCat native format (meituan-longcat/LongCat-Flash-Lite) — parsed into
     # structured tool_calls by runner.parse_tool_calls; strip from content too.
     re.compile(r"<longcat_tool_call>.*?</longcat_tool_call>", re.DOTALL),
+    # ERNIE-5.5 (`<ernie:tool_call>` around `<invoke name=…>` blocks).
+    re.compile(r"<ernie:tool_call>.*?</ernie:tool_call>", re.DOTALL),
 ]
 
 
