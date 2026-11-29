@@ -64,6 +64,21 @@ for effort, tag in ((None, "ifm|think"), ("high", "ifm|think"), ("xhigh", "ifm|t
     for chunk in (1, 4, 1000):
         check(f"effort={effort} chunk={chunk}",
               split(f"17*23 = 391.\n</{tag}>391", chunk, effort), ("391", "17*23 = 391.\n"))
+# 2026-11-29, coeos-assistant reader on K2-Horizon-7B: in low effort the template
+# prefills <ifm|think_faster>, and K2 closed it with </ifm|think> on 23 of 43
+# emails. The JSON answer landed in reasoning_content, content stayed empty.
+# Any of the three close tags must end the block, whatever the effort.
+for effort in (None, "medium", "low"):
+    for tag in ("ifm|think", "ifm|think_fast", "ifm|think_faster"):
+        for chunk in (1, 4, 1000):
+            check(f"effort={effort} closed with </{tag}> chunk={chunk}",
+                  split(f'Short email.\n</{tag}>{{"category": "act"}}', chunk, effort),
+                  ('{"category": "act"}', "Short email.\n"))
+check("a stray K2 close tag before any open is dropped from content",
+      api._split_think_stream('</ifm|think>{"a": 1}', {"in_think": False, "carry": "",
+                              "open": "<ifm|think_faster>", "close": api._model_think_markers(MODEL, "low")[1]}),
+      ('{"a": 1}', ""))
+check("other models keep a single close marker", api._model_think_markers("glm-4.6"), ("<think>", "</think>"))
 for given, want in (("minimal", "low"), ("medium", "medium"), ("max", "high")):
     check(f"reasoning_effort {given} -> {want}", api._map_reasoning_effort(MODEL, given), want)
 
