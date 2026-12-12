@@ -2805,7 +2805,7 @@ def main() -> None:
             f"supported single-rank (set RUNNER_SPEC_MULTIRANK=1 for the harness); "
             f"ignoring draft")
 
-    # Native MTP (plan docs/PLAN-distributed-mtp.md): the model's own MTP
+    # Native MTP (plan docs/history/PLAN-distributed-mtp.md): the model's own MTP
     # head(s) as drafter, loaded NEXT TO the trunk on EVERY rank — drafting
     # is local and identical per rank (PP all_gather / TP all_sum give all
     # ranks the same final hidden+logits), so no new collectives.

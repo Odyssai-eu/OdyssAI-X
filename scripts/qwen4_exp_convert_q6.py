@@ -10,7 +10,7 @@ runner shares the GPU.
 
 Usage (on the converter node, mlx-cluster venv, source bf16 present locally):
     python scripts/qwen4_exp_convert_q6.py
-Edit SRC / P1 / DST below. Recipe and measurements: docs/FEATURE-2026-09-06-replica-continuous-batching.md §6.3.
+Edit SRC / P1 / DST below. Recipe and measurements: docs/history/FEATURE-2026-09-06-replica-continuous-batching.md §6.3.
 Result on 2026-09-06: 137 GB, 6.65 bpw, 37.5 tok/s single-stream on a Mac Studio 256 GB
 (same as the pipenetwork 6-bit), greedy parity, batch-aware (mlx_lm 0.31.3 built-in port).
 """

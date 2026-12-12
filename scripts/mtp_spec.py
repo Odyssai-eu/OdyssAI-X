@@ -4,7 +4,7 @@ Drop-in generator for the runner's legacy loop: yields objects carrying the
 same fields the `stream_generate` consumer reads (token/text/finish_reason/
 tps), so `_run_legacy_main` swaps generators without touching its own logic.
 
-Semantics contract (plan docs/PLAN-distributed-mtp.md §E1 — verified against
+Semantics contract (plan docs/history/PLAN-distributed-mtp.md §E1 — verified against
 mlx-lm 0.31.3 generate.py:589-654 and the MTPLX GLM backend):
 
   * BONUS = the pending token. Sampled on the previous round, its K/V is NOT

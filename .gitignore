@@ -67,3 +67,6 @@ REVIEW_PROMPT
 # CodeOS tooling state (not repo content)
 .codeos/
 /vendor/jaccl/build/
+
+# Local access notes (hosts, IPs, endpoints) - never committed
+.acces/

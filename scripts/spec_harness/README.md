@@ -9,7 +9,7 @@ depuis `api.py`/`runner.py`) : ce sont des scripts de recherche/validation
 lancés à la main sur les nœuds du cluster, hors du runtime de prod.
 
 Référence : le plan approuvé qui en dépend intégralement est
-`docs/PLAN-2026-08-04-v4-pro-dspark-fast-prefill.md`.
+`docs/history/PLAN-2026-08-04-v4-pro-dspark-fast-prefill.md`.
 
 Scripts :
 

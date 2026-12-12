@@ -3745,7 +3745,7 @@ class RunnerPool:
         self.batch = bool(batch)
         self.draft_model = draft_model
         self.num_draft_tokens = num_draft_tokens
-        # Native-MTP pool config (plan docs/PLAN-distributed-mtp.md D7):
+        # Native-MTP pool config (plan docs/history/PLAN-distributed-mtp.md D7):
         # {"enabled": bool, "depth": int, "sidecar": path?}. The runner loads
         # the module when RUNNER_MTP=native; per-request activation travels
         # in the fan-out JSONL and is cut engine-side on a canary trip
@@ -7252,7 +7252,7 @@ class ChatCompletionRequest(BaseModel):
     # THIS request (parity/perf reference lane, #72 Travail 4). None/True =
     # pool default. Ignored on pools without mtp_cfg.
     mtp_on: Optional[bool] = None
-    # Sampling (2026-09-24, docs/PLAN-2026-09-24-proxy-sampling.md). Declared so
+    # Sampling (2026-09-24, docs/history/PLAN-2026-09-24-proxy-sampling.md). Declared so
     # model_dump() keeps them: undeclared they were silently dropped by pydantic,
     # so no proxied upstream ever received the client's sampling. None = "not
     # sent" — never give these a numeric default (exclude_none=True would then
@@ -14253,7 +14253,7 @@ class LoadRequest(BaseModel):
     kv_q8: Optional[bool] = None
     draft_model: Optional[str] = None  # speculative decoding, single-rank only
     num_draft_tokens: int = 4
-    # Native-MTP (plan docs/PLAN-distributed-mtp.md): {"enabled": bool,
+    # Native-MTP (plan docs/history/PLAN-distributed-mtp.md): {"enabled": bool,
     # "depth": int, "sidecar": str?, "hidden_source": "post_norm"|"pre_norm",
     # "quantize": bool}. Default None = pure AR, zero behavior change.
     mtp: Optional[dict] = None
@@ -17483,7 +17483,7 @@ class ArgoLoadRequest(BaseModel):
     kv_q8: Optional[bool] = None     # Q8 quantized KV cache (halves memory for long contexts)
     draft_model: Optional[str] = None  # speculative decoding (nodes=1 only)
     num_draft_tokens: int = 4
-    # Native-MTP (plan docs/PLAN-distributed-mtp.md): {"enabled": bool,
+    # Native-MTP (plan docs/history/PLAN-distributed-mtp.md): {"enabled": bool,
     # "depth": int, "sidecar": str?, "hidden_source": str?, "quantize": bool}.
     # None = pure AR. Works multi-rank (the whole point): module replicated
     # per rank, per-request activation, canary-tripped auto-disable.

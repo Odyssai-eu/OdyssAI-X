@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit tests for proxied-upstream sampling (2026-09-24,
-docs/PLAN-2026-09-24-proxy-sampling.md). Covers:
+docs/history/PLAN-2026-09-24-proxy-sampling.md). Covers:
   1. client sampling survives ChatCompletionRequest.model_dump(exclude_none=True)
      (it was silently dropped by pydantic before 1.52.1)
   2. no sampling sent -> no sampling key in the dump, max_tokens default intact

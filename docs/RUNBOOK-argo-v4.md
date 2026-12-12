@@ -8,7 +8,7 @@ a fourth rediscovery is never necessary.
 
 Scope: Argo cluster, V4-family models (DeepSeek-V4 / V4-Pro, Kimi K3).
 Pairs with `docs/DEPLOY.md` (container/deploy reference) and
-`docs/HARDWARE.md` (node inventory) — this doc does not repeat cluster
+`docs/history/HARDWARE.md` (node inventory) — this doc does not repeat cluster
 addresses or topology; those are config-driven (see
 `config/topology.example.yaml`) and must never be hardcoded here or in
 any script.

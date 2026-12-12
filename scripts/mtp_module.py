@@ -4,7 +4,7 @@ Builds the model's own MTP head(s) as a standalone MLX module, loaded NEXT TO
 the mlx-lm trunk (never monkeypatched into it). The trunk stays exactly what
 `sharded_load`/`load_model` produced — including pipeline/tensor sharding —
 while the MTP module is small enough to be REPLICATED on every rank
-(plan D1/D5, docs/PLAN-distributed-mtp.md).
+(plan D1/D5, docs/history/PLAN-distributed-mtp.md).
 
 Weight sources, in priority order:
   1. the model dir's own safetensors index (models whose MLX conversion kept

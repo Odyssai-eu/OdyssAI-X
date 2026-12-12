@@ -19,7 +19,7 @@ scripts/wired-limit/install.sh admin@192.168.86.33 250880   # ultra-256d
 ```
 
 The value is in **MB**. 491520 = 480 GiB on a 512 GiB machine; 250880 = 245 GiB
-on a 256 GiB machine — the sizing behind the Kimi K3 load (docs/adr/0004).
+on a 256 GiB machine — the sizing behind the Kimi K3 load (docs/decisions/2026-07-27-kimi-k3-native-mxfp4-serving.md).
 
 ## Verify
 
